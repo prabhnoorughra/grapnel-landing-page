@@ -1,0 +1,54 @@
+tests/hybrid.spec.mjs
+  s_784c9a9607294d::t_ad2d0902e91dc1 21-22
+app/docs/page.jsx
+  s_784c9a9607294d::t_2bb3cec1917bfa 1-42
+app/_startup/links.js
+  s_784c9a9607294d::t_0cbb33f3027c02 3
+  s_784c9a9607294d::t_887a585b4c8b1a 1-2,4-9
+app/_startup/engraving.jsx
+  s_784c9a9607294d::t_887a585b4c8b1a 27,63-67
+app/_startup/network.jsx
+  s_784c9a9607294d::t_887a585b4c8b1a 1-311
+app/_startup/guide.jsx
+  s_784c9a9607294d::t_994a0b56a25e93 1-2,15,19-23,25,27,29-31
+  s_784c9a9607294d::t_ad2d0902e91dc1 5-9,11-13,16,28
+  s_784c9a9607294d::t_ba89f11ed8d9ea 17-18
+app/page.jsx
+  s_784c9a9607294d::t_887a585b4c8b1a 1-2,9-13,22,28-35
+app/layout.jsx
+  s_784c9a9607294d::t_887a585b4c8b1a 7-8
+app/_startup/site.module.css
+  s_784c9a9607294d::t_ad2d0902e91dc1 2,4,15,23,157,161
+  s_784c9a9607294d::t_994a0b56a25e93 16,21-22,24-28,34,39,48,53,69-80,85-88,90,96,98,127,129,139,141,144,154-156,158-160,162-167
+app/docs/console.jsx
+  s_784c9a9607294d::t_2bb3cec1917bfa 1-45
+app/docs/docs.module.css
+  s_784c9a9607294d::t_2bb3cec1917bfa 1-22
+tests/startup.spec.mjs
+  s_784c9a9607294d::t_ad2d0902e91dc1 3,5-9,11-12,14-23,26-33,42,46
+app/_startup/operations.jsx
+  s_784c9a9607294d::t_887a585b4c8b1a 4-5,10,28,30-31,45
+app/_startup/markets.jsx
+  s_784c9a9607294d::t_887a585b4c8b1a 4-6,11-15,30,32,47,49,51-58,66-67
+README.md
+  s_784c9a9607294d::t_2bb3cec1917bfa 15-23
+  s_784c9a9607294d::t_0cbb33f3027c02 24
+AGENTS.md
+  s_784c9a9607294d::t_58a34b53abdf68 1-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "9610b3d5aa7bab124b4d86d41fdb8943eb24c25c",
+  "prompts": {},
+  "sessions": {
+    "s_784c9a9607294d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27a8e-e058-72f0-a7f5-adaea0eba63f",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Om Patel <ompatel@rivianvw.tech>"
+    }
+  }
+}
