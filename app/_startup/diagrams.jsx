@@ -170,7 +170,7 @@ function AppScreen() {
       <circle cx="10" r="10" cy="0" fill="#e7edff"/>
       <path d={["M4 4l4-6 3 3 5-6","M4 4v-6m4 6V-5m4 9V0m4 4V-3","M4-4h12v8H4Zm4 4h4"][i]} stroke="var(--blue)" strokeWidth="1.35"/>
       <text x="28" y="4" fontSize="12" fill="currentColor">{name}</text>
-      <text x="169" y="4" textAnchor="end" fontSize="12" fill="currentColor">{["€4,120","€3,500","€800"][i]}</text>
+      <text x="169" y="4" textAnchor="end" fontSize="12" fill="currentColor">{["$4,120","$3,500","$800"][i]}</text>
       <path d="M0 19H170" stroke="#d9dbe0"/>
     </g>)}
     <rect x="78" y="364" width="64" height="3" rx="1.5" fill="currentColor"/>
