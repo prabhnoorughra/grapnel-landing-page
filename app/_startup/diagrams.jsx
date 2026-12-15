@@ -125,7 +125,7 @@ export function FundingFlow() {
 const services = [
   {
     title: "Funding",
-    grapnel: ["Accept local deposits and withdrawals. Grapnel manages wallets and conversion.", "Local currency in and out."],
+    grapnel: [<>Accept local deposits and withdrawals. <span className={s.keepTogether}>Grapnel manages wallets and conversion.</span></>, "Local currency in and out."],
     separate: ["Connect payment providers and manage wallets and conversion separately.", "Separate payment and wallet APIs."],
   },
   {
@@ -158,7 +158,7 @@ function AppScreen() {
     <rect x="87" y="17" width="46" height="6" rx="3" fill="currentColor"/>
     <g fill="currentColor">
       <text x="25" y="58" fontSize="13" fontWeight="500">Your app</text>
-      <text x="25" y="101" fontSize="26" fontWeight="500" letterSpacing="-1">€8,420.00</text>
+      <text x="25" y="101" fontSize="26" fontWeight="500" letterSpacing="-1">8,420.00</text>
       <circle cx="184" cy="52" r="11" fill="#e7edff"/>
       <circle cx="184" cy="49" r="3.5" fill="var(--blue)"/>
       <path d="M178 58a6 5 0 0 1 12 0Z" fill="var(--blue)"/>

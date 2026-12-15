@@ -59,6 +59,7 @@
 }
 .services h3 {font-size:clamp(21px,1.65vw,30px);}
 .short {display:none;}
+.keepTogether {white-space:nowrap;}
 .services p {max-width:42ch;margin-top:6px;font-size:clamp(16px,1.15vw,20px);}
 @media(prefers-reduced-motion:no-preference) {
   .compare label {transition:background-color .18s,color .18s;}
@@ -96,7 +97,7 @@
   .section {padding-block:62px;}
   .intro {display:grid;gap:16px;}
   .intro p {max-width:36em;}
-  .system {grid-template-columns:23% 32% 45%;}
+  .system {grid-template-columns:23% 1fr max(45%,300px);}
   .services>div {padding:10px 0 10px 20px;}
   .services p {font-size:15px;}
   .routes .hub {width:24%;}

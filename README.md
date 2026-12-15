@@ -21,4 +21,4 @@ Set these public variables before building to connect hosted services.
 
 - `NEXT_PUBLIC_CONSOLE_URL` points Developers to the partner dashboard.
 - `NEXT_PUBLIC_DOCS_URL` overrides the default https://docs.grapnel.trade destination on the homepage and developer console. The Mintlify project lives under `docs/` in Grapnel-AI/api.
-- `NEXT_PUBLIC_CONTACT_URL` overrides the default mailto:mathu@grapnel.trade contact link.
+- `NEXT_PUBLIC_CONTACT_URL` overrides the default mailto:contact@grapnel.trade contact link.

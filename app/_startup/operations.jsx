@@ -25,7 +25,7 @@ export default function Operations() {
   return <section className={s.ops} id="operations">
     <div className={s.story}>
       <h2>Keep customers<br/>in your app.</h2>
-      <p>Keep your sign-in and screens. Link customer IDs to Grapnel accounts to manage orders and holdings.</p>
+      <p>Keep your sign-in and screens.<br/>Link customer IDs to Grapnel accounts to manage orders and holdings.</p>
       <h3>One dashboard for your team</h3>
       <p>Look up customers, check fills and trace failed webhooks. Manage API keys and permissions in one place.</p>
       <a href={docs}>Read the docs <ArrowRight size={16}/></a>

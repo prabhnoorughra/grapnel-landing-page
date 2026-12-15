@@ -12,7 +12,7 @@ const assets=[
   ["Crypto","One portfolio for stocks and crypto","Buy and sell crypto with fiat currency and see holdings alongside stocks and ETFs."],
   ["Perpetual Futures","Contracts without an expiry date","Go long or short and track margin and funding payments alongside each position."],
   ["Options","Equity options, from strike to expiry","Compare and execute calls and puts by strike price and expiration date."],
-  ["Funding & Withdrawal","Deposits and withdrawals in local currency","Fund accounts and cash out with preferred currency."],
+  ["Funding & Withdrawal","Deposits & withdrawals","In local currency."],
 ];
 
 function Navigation() {
