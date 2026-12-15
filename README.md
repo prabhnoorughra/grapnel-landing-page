@@ -15,10 +15,7 @@ When changing the replay, check `openapi/openapi.json`, `docs/test-mode.mdx` and
 
 ## Developer links
 
-The homepage opens the local request builder at `/docs#console`. It generates read-only curl commands without taking credentials or sending requests. The commands use the endpoints in Grapnel-AI/api's OpenAPI specification.
+The Developers links and documentation buttons share one destination. Set these public variables before building to override the defaults.
 
-Set these public variables before building to connect hosted services.
-
-- `NEXT_PUBLIC_CONSOLE_URL` points Developers to the partner dashboard.
-- `NEXT_PUBLIC_DOCS_URL` overrides the default https://docs.grapnel.trade destination on the homepage and developer console. The Mintlify project lives under `docs/` in Grapnel-AI/api.
+- `NEXT_PUBLIC_DOCS_URL` overrides the default https://docs.grapnel.trade destination. The Mintlify project lives under `docs/` in Grapnel-AI/api.
 - `NEXT_PUBLIC_CONTACT_URL` overrides the default mailto:contact@grapnel.trade contact link.

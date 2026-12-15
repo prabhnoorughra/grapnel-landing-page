@@ -23,14 +23,12 @@ test("home shows the global trading offer and all five markets", async ({ page }
   await expect(page.locator("details[open]")).toContainText("Availability varies by market.");
 });
 
-test("developer console builds account-scoped commands", async ({ page }) => {
+test("Developers opens the hosted docs from both navigation areas", async ({ page }) => {
   await page.goto("/");
-  await page.locator("#sections").getByText("Developers").click();
-  await expect(page).toHaveURL(/docs#console$/);
-  await expect(page.locator("pre")).toContainText("/v1/me");
-  await page.getByLabel("Endpoint").selectOption({label:"Positions"});
-  await expect(page.locator("pre")).toContainText("/v1/positions?provider_account_id=$ACCOUNT_ID");
-  await expect(page.locator("pre")).toContainText("Bearer $GRAPNEL_API_KEY");
+  const docs = process.env.NEXT_PUBLIC_DOCS_URL || "https://docs.grapnel.trade";
+  for (const area of ["#sections", "footer"]) {
+    await expect(page.locator(area).getByRole("link", { name: "Developers" })).toHaveAttribute("href", docs);
+  }
 });
 
 test("mobile navigation has keyboard dismissal and valid in-page actions", async ({ page }) => {

@@ -1,6 +1,5 @@
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
-import { ThemeProvider } from "next-themes";
 import "./site.css";
 
 export const metadata = {
@@ -17,9 +16,9 @@ export const metadata = {
 
 export default function Layout({ children }) {
   return (
-    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
       <body id="top">
-        <ThemeProvider storageKey="grapnel-theme">{children}</ThemeProvider>
+        {children}
       </body>
     </html>
   );
