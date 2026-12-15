@@ -1,5 +1,5 @@
 .site {
-  --paper:#f8f7f3; --ink:#161719; --blue:#194ee0; --slate:#50545a; --cloud:#edf0f3;
+  --paper:#f8f7f3; --ink:#161719; --blue:#194ee0; --slate:#50545a;
   --edge:max(5.5vw,(100vw - 1560px)/2); --rule:1px solid #23272f32; --mono:var(--font-geist-mono), monospace;
   --ease-out:cubic-bezier(.23,1,.32,1);
   color-scheme:light; overflow:clip; background:var(--paper); color:var(--ink); font-family:var(--font-geist-sans),sans-serif;
@@ -27,7 +27,7 @@
 .actions .primary {background:var(--ink);color:white;}
 .actions a:hover {background:var(--blue);border-color:var(--blue);color:white;}
 .explorer,.ops,.guide,.faq {display:grid;grid-template-columns:1fr 1fr;gap:8%;padding:clamp(85px,8.3vw,165px) var(--edge);align-items:center;}
-.explorer {background:var(--cloud);grid-template-columns:43% 49%;}
+.explorer {border-top:var(--rule);background:var(--paper);grid-template-columns:43% 49%;}
 .explorer h2 {max-width:8em;}
 .choices {margin-top:42px;}
 .choices button {
@@ -44,7 +44,7 @@
 .art>g[data-visible=true] {opacity:1;transform:none;}
 .marketCopy {max-width:30em;min-height:10em;margin:auto;}
 .marketCopy p {margin-top:12px;font-size:clamp(16px,1.17vw,20px);text-wrap:balance;}
-.ops {grid-template-columns:39% 53%;align-items:center;}
+.ops {border-top:var(--rule);grid-template-columns:39% 53%;align-items:center;}
 .story p {margin-top:22px;}
 .story h3 {margin-top:40px;}
 .story h3+p {margin-top:10px;}
@@ -74,10 +74,10 @@
 .editor>div {display:flex;gap:8px;align-items:center;padding:15px 18px;border-bottom:1px solid #303035;font:13px var(--mono);color:#aaaab2;}
 .editor i {width:9px;height:9px;background:#45454b;border-radius:50%;}
 .editor i:last-child {margin-right:10px;}
-.editor pre {background:transparent;padding:24px 30px;overflow:auto;white-space:pre;}
+.editor pre {background:transparent;padding:24px 30px;overflow:auto;white-space:pre-wrap;}
 .editor code {font:clamp(13px,1.03vw,17px)/1.75 var(--mono);}
-.keyword {color:#7fd1b0;}
-.string {color:#e3d8bb;}
+.keyword {color:color-mix(in srgb,var(--blue) 56%,white);}
+.string {color:#f2cf77;}
 .faq {grid-template-columns:34% 58%;align-items:start;}
 .faq summary {font-size:clamp(18px,1.4vw,24px);letter-spacing:-.022em;font-weight:465;}
 .faq details {border-color:#23272f32;}

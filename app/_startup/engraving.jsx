@@ -58,8 +58,6 @@ export default function Engraving({current}) {
       <Contracts key="perps"/>,
       <Branch key="options"/>,
       <g key="funds">
-        {range(16).map(i=><path key={i} d={`M15 ${115+i*4}L220 ${140+1.5*i}L506 ${85+i*6}`} stroke="#6379ac" opacity=".62"/>)}
-        <path d="M22 142L225 150L482 122M462 109L482 122L465 139" stroke="#194ee0" strokeWidth="2"/>
         {["£","¥","$","€","₹"].map((symbol,i)=>
           <g key={symbol} transform={`translate(${72+i*94} ${i%2 ? 97 : 177}) scale(.61)`}>
             <Coin x={0} y={0} text={symbol}/>

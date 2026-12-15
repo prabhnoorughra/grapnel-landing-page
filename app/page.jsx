@@ -1,6 +1,7 @@
 import { Plus } from "lucide-react";
 import { links, contact } from "./_startup/links";
 import Markets from "./_startup/markets";
+import { FundingFlow, Benefits } from "./_startup/diagrams";
 import Operations from "./_startup/operations";
 import Guide from "./_startup/guide";
 import s from "./_startup/site.module.css";
@@ -16,6 +17,8 @@ const questions = [
 export default function Home() {
   return <main id="main" className={s.site}>
     <Markets/>
+    <FundingFlow/>
+    <Benefits/>
     <Operations/>
     <Guide/>
     <section className={s.faq} id="faqs">

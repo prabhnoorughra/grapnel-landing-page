@@ -8,11 +8,11 @@ import Engraving from "./engraving";
 import s from "./site.module.css";
 
 const assets=[
-  ["Stocks & ETFs","Invest by share or amount.","Let customers buy whole or fractional shares of stocks and ETFs and track them in one portfolio."],
-  ["Crypto","One portfolio for stocks and crypto.","Customers can buy Bitcoin, Ethereum and Solana in their own currency and see their holdings alongside stocks and ETFs."],
-  ["Perpetual futures","Contracts without an expiry date.","Give customers a way to go long or short and track margin and funding payments alongside each position."],
-  ["Options","Equity options, from strike to expiry.","Let customers compare calls and puts by strike price and expiration date, then place an order in your app."],
-  ["Funding","Deposits and withdrawals in local currency.","Customers fund their accounts and cash out in their preferred currency. Grapnel handles wallets and stablecoin conversion behind the scenes."],
+  ["Stocks & ETFs","Invest by share or amount","Buy whole or fractional shares of stocks and ETFs and track them in one portfolio."],
+  ["Crypto","One portfolio for stocks and crypto","Buy and sell crypto with fiat currency and see holdings alongside stocks and ETFs."],
+  ["Perpetual Futures","Contracts without an expiry date","Go long or short and track margin and funding payments alongside each position."],
+  ["Options","Equity options, from strike to expiry","Compare and execute calls and puts by strike price and expiration date."],
+  ["Funding & Withdrawal","Deposits and withdrawals in local currency","Fund accounts and cash out with preferred currency."],
 ];
 
 function Navigation() {

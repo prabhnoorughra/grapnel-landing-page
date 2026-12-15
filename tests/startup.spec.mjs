@@ -9,10 +9,10 @@ test("home shows the global trading offer and all five markets", async ({ page }
   await page.getByText("Explore the infrastructure").click();
   await expect(page).toHaveURL(/#markets$/);
   const choices = page.getByRole("group", { name: "Markets and funding" }).getByRole("button");
-  await expect(choices).toHaveText(["Stocks & ETFs","Crypto","Perpetual futures","Options","Funding"]);
+  await expect(choices).toHaveText(["Stocks & ETFs","Crypto","Perpetual Futures","Options","Funding & Withdrawal"]);
   const detail = page.locator("#market-detail");
   await choices.first().press("ArrowDown");
-  await expect(detail).toContainText("Ethereum");
+  await expect(detail).toContainText("Buy and sell crypto with fiat currency");
   await choices.nth(1).press("End");
   await expect(choices.last()).toBeFocused();
   await expect(detail).toContainText("local currency");
@@ -45,5 +45,54 @@ test("mobile navigation has keyboard dismissal and valid in-page actions", async
   await expect(menu).toHaveAttribute("aria-expanded", "false");
   for (const hash of await page.locator('a[href^="#"]').evaluateAll(links => links.map(a => a.hash))) {
     await expect(page.locator(hash)).toHaveCount(1);
+  }
+});
+
+test("the customer journey and service routes respect reduced motion", async ({page}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await page.locator("#sections").getByText("How It Works").click();
+  await expect(page).toHaveURL(/#how-it-works$/);
+  await expect(page.locator("#how-it-works h3")).toHaveText(["Deposit","Trade","Withdraw"]);
+  const animations = () => page.locator("#how-it-works, #benefits").evaluateAll(sections =>
+    sections.map(section => section.getAnimations({subtree:true}).length));
+  await expect.poll(animations).toEqual([3,4]);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect.poll(animations).toEqual([0,0]);
+  await expect(page.locator("#developers")).toContainText("quote.ts");
+  await expect(page.locator("#developers code")).toContainText("grapnel.trades.quote");
+});
+
+test("all four services have visible descriptions on mobile and desktop", async ({ page }) => {
+  await page.goto("/#benefits");
+  const section = page.locator("#benefits");
+  await expect(section.locator("h3")).toHaveText(["Funding","Trading","Portfolio","Operations"]);
+  for (const width of [320,390,768,1440]) {
+    await page.setViewportSize({width,height:844});
+    await expect(section.locator("h3 ~ p:visible")).toHaveCount(4);
+    expect(await section.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  }
+});
+
+test("the six funding stages stay aligned with the route at every width", async ({page}) => {
+  await page.goto("/#how-it-works");
+  const flow = page.locator("#how-it-works");
+  await expect(flow.locator("h4")).toHaveText([
+    "Fiat funding","Stablecoin conversion","Venue funding",
+    "Order execution","Positions & exit","Fiat withdrawal",
+  ]);
+  for (const width of [320,390,768,1024,1280,1440]) {
+    await page.setViewportSize({width,height:900});
+    const offsets = await flow.evaluate(section => {
+      const line = [...section.querySelectorAll("svg")].find(el =>
+        el.querySelector("path[pathLength]") && el.getBoundingClientRect().width > 0
+      ).getBoundingClientRect();
+      const [axis,size] = line.width > line.height ? ["x","width"] : ["y","height"];
+      return [...section.querySelectorAll("li")].map((li,i) => {
+        const step = li.getBoundingClientRect();
+        return Math.abs(step[axis]+step[size]/2-line[axis]-line[size]*(i+.5)/6);
+      });
+    });
+    expect(Math.max(...offsets)).toBeLessThan(2);
   }
 });

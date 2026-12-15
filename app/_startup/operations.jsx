@@ -22,7 +22,7 @@ export default function Operations() {
   const [hover,preview]=useState(null);
   const active=hover??choice;
   const [,endpoint,description,rows]=records[active];
-  return <section className={s.ops} id="how-it-works">
+  return <section className={s.ops} id="operations">
     <div className={s.story}>
       <h2>Keep customers<br/>in your app.</h2>
       <p>Keep your sign-in and screens. Link customer IDs to Grapnel accounts to manage orders and holdings.</p>
