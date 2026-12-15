@@ -24,7 +24,7 @@ function Coin({x,y,text}) {
     <circle r="92" stroke="#485d84" strokeWidth="5" strokeDasharray="1 3"/>
     {range(32).map(i=><ellipse key={i} rx="84" ry="66" transform={`rotate(${i*5.625})`} stroke="#7990bc" strokeWidth=".65"/>)}
     <circle r="60" stroke="#4963aa"/>
-    <text fill="#1849ca" y="13" fontSize="38" textAnchor="middle" fontWeight="500" letterSpacing="-1.5">{text}</text>
+    <text fill="#1849ca" dy=".35em" fontSize={text.length===1?78:38} textAnchor="middle" fontWeight="500" letterSpacing="-1.5">{text}</text>
   </g>;
 }
 
@@ -60,7 +60,11 @@ export default function Engraving({current}) {
       <g key="funds">
         {range(16).map(i=><path key={i} d={`M15 ${115+i*4}L220 ${140+1.5*i}L506 ${85+i*6}`} stroke="#6379ac" opacity=".62"/>)}
         <path d="M22 142L225 150L482 122M462 109L482 122L465 139" stroke="#194ee0" strokeWidth="2"/>
-        <Coin x={260} y={140} text="USD"/>
+        {["£","¥","$","€","₹"].map((symbol,i)=>
+          <g key={symbol} transform={`translate(${72+i*94} ${i%2 ? 97 : 177}) scale(.61)`}>
+            <Coin x={0} y={0} text={symbol}/>
+          </g>
+        )}
       </g>,
     ].map((graphic,i)=><g key={i} data-visible={current===i}>{graphic}</g>)}
   </svg>;

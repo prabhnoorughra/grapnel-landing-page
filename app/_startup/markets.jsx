@@ -1,17 +1,18 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ArrowDown, ArrowDownRight, ArrowRight, Menu, X } from "lucide-react";
-import Relay from "../_hybrid/relay";
+import { ArrowRight, Menu, X } from "lucide-react";
+import Network from "./network";
+import { links, contact } from "./links";
 import Engraving from "./engraving";
 import s from "./site.module.css";
 
 const assets=[
-  ["Stocks & ETFs","Invest by share or dollar amount.","Support fractional orders and whole shares in the same flow. The simulated preview includes seven US stocks and SPY, an S&P 500 ETF."],
-  ["Spot crypto","One portfolio for shares and coins.","Use the same order flow for Bitcoin, Ether and Solana against USD. In the simulated preview, crypto and stocks appear together in the same positions list."],
-  ["Perpetual futures","Contracts without an expiry date.","We’re exploring how perpetuals could fit alongside spot markets. A leveraged position would need its own margin and risk controls. Perpetuals aren’t available today."],
-  ["Options","A position with a strike and an expiry.","We’re exploring how an app could show calls and puts alongside the underlying asset. Options are not part of the current API."],
-  ["Stablecoin funding","A way to fund an investment.","We’re exploring stablecoins for funding and settlement behind the scenes. The preview uses virtual USD only, with no deposits or withdrawals."],
+  ["Stocks & ETFs","Invest by share or amount.","Let customers buy whole or fractional shares of stocks and ETFs and track them in one portfolio."],
+  ["Crypto","One portfolio for stocks and crypto.","Customers can buy Bitcoin, Ethereum and Solana in their own currency and see their holdings alongside stocks and ETFs."],
+  ["Perpetual futures","Contracts without an expiry date.","Give customers a way to go long or short and track margin and funding payments alongside each position."],
+  ["Options","Equity options, from strike to expiry.","Let customers compare calls and puts by strike price and expiration date, then place an order in your app."],
+  ["Funding","Deposits and withdrawals in local currency.","Customers fund their accounts and cash out in their preferred currency. Grapnel handles wallets and stablecoin conversion behind the scenes."],
 ];
 
 function Navigation() {
@@ -26,22 +27,14 @@ function Navigation() {
       {open?<X/>:<Menu/>}
     </button>
     <div id="sections" data-open={open}>
-      <a href="#markets">Markets</a>
-      <a href="#how-it-works">How it works</a>
-      <a href="#faqs">FAQ</a>
+      {links.map(([name,url]) => <a key={name} href={url}>{name}</a>)}
     </div>
-    <a href="#developers">Developer guide <ArrowDownRight size={16}/></a>
+    <a href={contact}>Contact us <ArrowRight size={16}/></a>
   </div>;
 }
 
 export default function Markets() {
   const [current,choose]=useState(0);
-  const [hover,preview]=useState(null);
-  const focus=hover??Math.min(2,current);
-  function go(i) {
-    choose(i);
-    location.hash="markets";
-  }
   function move(e) {
     const index={ArrowDown:current+1,ArrowUp:current-1,Home:0,End:assets.length-1}[e.key];
     if(index===undefined)return;
@@ -49,27 +42,20 @@ export default function Markets() {
     const next=(index+assets.length)%assets.length;
     e.currentTarget.children[next].focus();
     choose(next);
-    preview(null);
   }
   return <>
-    <section className={s.hero} id="headline" aria-label="Explore the API layers">
+    <section className={s.hero} id="headline" aria-labelledby="hero-title">
       <Navigation/>
+      <Network/>
       <div className={s.pitch}>
-        <h1>More markets. One investing API.</h1>
-        <p>Add stocks, ETFs and crypto to your fintech app without building a separate order flow for each market.</p>
-        <a className={s.primary} href="#markets">Explore markets <ArrowDown size={17}/></a>
-      </div>
-      <div className={s.terrain} onPointerLeave={()=>preview(null)}>
-        <Relay active={focus} run={0} preview={preview} select={go}/>
-        {["Stocks & ETFs","Spot crypto","Derivatives"].map((name,i)=><a key={name} href="#markets"
-          className={focus===i?s.selected:""} onClick={()=>choose(i)}
-          onPointerEnter={e=>{if(e.pointerType==="mouse")preview(i)}}
-          onFocus={()=>preview(i)} onBlur={()=>preview(null)}>{name}</a>)}
-      </div>
-      <div className={s.preview}>
-        <span>Developer preview</span>
-        <p>Simulated US equities and spot crypto only. No live trading.</p>
-        <a href="#developers">View the API <ArrowDownRight size={16}/></a>
+        <div>
+          <h1 id="hero-title">Open infrastructure for global trading</h1>
+          <p>Bring stocks, ETFs, perpetual futures, and equity options into your fintech platform through simple integration.</p>
+        </div>
+        <div className={s.actions} id="access">
+          <a className={s.primary} href={contact}>Get in touch</a>
+          <a href="#markets">Explore the infrastructure</a>
+        </div>
       </div>
     </section>
     <div id="products"/>
@@ -77,8 +63,8 @@ export default function Markets() {
       <div>
         <h2>Markets and funding.</h2>
         <div className={s.choices} role="group" aria-label="Markets and funding" onKeyDown={move}>
-          {assets.map(([name],i)=><button key={name} aria-pressed={current===i} aria-controls="market-detail" onClick={()=>{choose(i);preview(null)}}>
-            {name} <span>{i<2?"Preview":"Exploring"}</span><ArrowRight aria-hidden="true" size={19}/>
+          {assets.map(([name],i)=><button key={name} aria-pressed={current===i} aria-controls="market-detail" onClick={()=>choose(i)}>
+            {name}<ArrowRight aria-hidden="true" size={19}/>
           </button>)}
         </div>
       </div>

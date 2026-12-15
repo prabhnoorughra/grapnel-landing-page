@@ -18,7 +18,8 @@ for (const route of ["fold", "relay", ""]) {
     expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
   });
 
-  test(`${route || "home"} shows the account impact of a simulated fill on a phone`, async ({ browser }) => {
+  if (!route) continue;
+  test(`${route} shows the account impact of a simulated fill on a phone`, async ({ browser }) => {
     const page = await browser.newPage({ viewport: { width: 375, height: 812 }, hasTouch: true });
     await page.goto(`/${route}`);
     await page.getByRole("button", { name: /Accounts/ }).tap();
@@ -36,12 +37,3 @@ for (const route of ["fold", "relay", ""]) {
     await page.close();
   });
 }
-
-test("home uses the selected Relay landscape and preserves previous anchors", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.locator('[aria-label="Explore the API layers"] #range')).toHaveCount(1);
-  for (const id of ["main","headline","developers","access","how-it-works","products","faqs"]) {
-    await expect(page.locator(`#${id}`)).toHaveCount(1);
-  }
-  await expect(page.locator("#developers")).toHaveCSS("height", "0px");
-});

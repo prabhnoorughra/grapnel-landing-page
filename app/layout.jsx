@@ -4,8 +4,8 @@ import { ThemeProvider } from "next-themes";
 import "./site.css";
 
 export const metadata = {
-  title: "Grapnel — Trading API for fintech teams",
-  description: "Test US stock and spot crypto orders with Grapnel’s simulated trading API. Fixed prices, virtual USD, no live trading.",
+  title: "Grapnel | Open infrastructure for global trading",
+  description: "One API to offer stocks, ETFs, perpetual futures and equity options inside your app.",
   icons: {
     icon: [
       { url: "/favicon.png" },
