@@ -123,10 +123,26 @@ export function FundingFlow() {
 }
 
 const services = [
-  ["Funding", "Accept deposits and withdrawals in local currency. Grapnel handles the wallets.", "Local currency in and out."],
-  ["Trading", "Use the same order flow for stocks, ETFs, crypto and derivatives.", "One order flow across markets."],
-  ["Portfolio", "Show balances and open positions across markets in one view.", "Balances and positions in one view."],
-  ["Operations", "Trace a customer’s order from submission to fill in one dashboard.", "Track orders and fills."],
+  {
+    title: "Funding",
+    grapnel: ["Accept local deposits and withdrawals. Grapnel manages wallets and conversion.", "Local currency in and out."],
+    separate: ["Connect payment providers and manage wallets and conversion separately.", "Separate payment and wallet APIs."],
+  },
+  {
+    title: "Trading",
+    grapnel: ["Use one order flow for stocks, ETFs, crypto and derivatives.", "One order flow across markets."],
+    separate: ["Build and maintain an order flow for each trading venue.", "An order flow for each venue."],
+  },
+  {
+    title: "Portfolio",
+    grapnel: ["Read balances and positions across markets through one API.", "Balances and positions in one view."],
+    separate: ["Combine balances and positions from each provider in your own system.", "Combine holdings across providers."],
+  },
+  {
+    title: "Operations",
+    grapnel: ["Trace orders and fills in one dashboard.", "One dashboard for orders and fills."],
+    separate: ["Follow each order across provider logs and dashboards.", "Check separate logs and dashboards."],
+  },
 ];
 
 function AppScreen() {
@@ -161,21 +177,40 @@ function AppScreen() {
   </svg>;
 }
 
+// Each junction connects the app to one or more service rows.
+const providers = [
+  [98, 70, [0, 1]],
+  [150, 226, [0, 2, 3]],
+  [213, 142, [1, 3]],
+  [191, 343, [1, 2]],
+  [286, 252, [0, 2]],
+  [264, 48, [0, 1]],
+];
+
 function Routes() {
   return <div className={s.routes} aria-hidden="true">
     <svg viewBox="0 0 400 400" preserveAspectRatio="none" fill="none">
-      <path d="M-4 200H160" stroke="currentColor"/>
-      {services.map(([name],i)=>{
-        const y=50+i*100;
-        const curve=`C280 200 254 ${y} 394 ${y}`;
-        return <g key={name}>
-          <path d={`M160 200${curve}`} stroke="#859fdc"/>
-          <path className={s.pulse} d={`M-4 200H160${curve}`} pathLength="100"
-            style={{animationDelay:`-${[0,4,2,6][i]}s`}}/>
-        </g>;
-      })}
+      <g className={s.separate} stroke="#a5a9ac">
+        {providers.map(([x,y,rows])=><g key={x}>
+          <path d={`M-4 200L${x} ${y}`}/>
+          {rows.map(row=><path key={row} d={`M${x} ${y}L394 ${50+row*100}`}/>)}
+          <path className={s.junction} d={`M${x} ${y}h.01`}/>
+        </g>)}
+      </g>
+      <g className={s.grapnel}>
+        <path d="M-4 200H160" stroke="currentColor"/>
+        {services.map(({title},i)=>{
+          const y=50+i*100;
+          const curve=`C280 200 254 ${y} 394 ${y}`;
+          return <g key={title}>
+            <path d={`M160 200${curve}`} stroke="#859fdc"/>
+            <path className={s.pulse} d={`M-4 200H160${curve}`} pathLength="100"
+              style={{animationDelay:`-${[0,4,2,6][i]}s`}}/>
+          </g>;
+        })}
+      </g>
     </svg>
-    <svg className={s.hub} viewBox="-40 -40 80 80" fill="none">
+    <svg className={`${s.hub} ${s.grapnel}`} viewBox="-40 -40 80 80" fill="none">
       <rect x="-39" y="-39" width="78" height="78" rx="9" fill="var(--paper)" stroke="var(--blue)" strokeWidth="1.6"/>
       <path d="M-18 0L-3-24 18-16 8 0 18 16-3 24Z M-18 0L18-16 M-18 0L18 16" stroke="var(--blue)" strokeWidth="3"/>
     </svg>
@@ -186,16 +221,27 @@ export function Benefits() {
   return <section className={s.section} id="benefits" aria-labelledby="benefits-title">
     <div className={s.intro}>
       <h2 id="benefits-title">What Grapnel handles.</h2>
-      <p>Connect your app to one API. Grapnel manages the integrations behind each market.</p>
+      <div className={s.compare} role="radiogroup" aria-label="Compare integrations">
+        <label>
+          <input type="radio" name="integration" value="grapnel" defaultChecked/>
+          With Grapnel
+        </label>
+        <label>
+          <input type="radio" name="integration" value="separate"/>
+          Separate providers
+        </label>
+      </div>
     </div>
     <div className={s.system}>
       <AppScreen/>
       <Routes/>
       <div className={s.services}>
-        {services.map(([title,description,short])=><div key={title}>
+        {services.map(({title,grapnel,separate})=><div key={title}>
           <h3>{title}</h3>
-          <p className={s.full}>{description}</p>
-          <p className={s.short}>{short}</p>
+          <div className={s.copy}>
+            <p className={s.grapnel}><span className={s.full}>{grapnel[0]}</span><span className={s.short}>{grapnel[1]}</span></p>
+            <p className={s.separate}><span className={s.full}>{separate[0]}</span><span className={s.short}>{separate[1]}</span></p>
+          </div>
         </div>)}
       </div>
     </div>

@@ -21,6 +21,24 @@
 .steps p {font-size:clamp(14px,1.04vw,18px);line-height:1.5;margin:0 auto;max-width:23ch;text-wrap:balance;}
 .intro {display:flex;align-items:end;justify-content:space-between;gap:24px;}
 .intro p {max-width:23em;}
+.compare {
+  display:inline-flex;justify-self:start;align-self:center;padding:3px;
+  border:var(--rule);border-radius:7px;font-size:14px;font-weight:465;
+}
+.compare label {
+  position:relative;display:flex;align-items:center;justify-content:center;
+  min-height:44px;padding:0 16px;border-radius:4px;cursor:pointer;color:var(--slate);
+}
+.compare input {position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;}
+.compare label:hover {color:var(--blue);}
+.compare label:has(:checked) {background:var(--ink);color:var(--paper);}
+.compare label:has(:focus-visible) {outline:2px solid var(--blue);outline-offset:4px;}
+.copy {display:grid;}
+.copy p {grid-area:1/1;}
+.separate {visibility:hidden;opacity:0;}
+.section:has([value="separate"]:checked) .separate {visibility:visible;opacity:1;}
+.section:has([value="separate"]:checked) .grapnel {visibility:hidden;opacity:0;}
+.section:has([value="separate"]:checked) .services>div::before {border-color:#9298a4;}
 .system {
   display:grid;grid-template-columns:21% 38% 41%;align-items:center;
   max-width:1350px;margin:clamp(46px,5vw,90px) auto 0;
@@ -30,6 +48,7 @@
 .routes>svg:first-child {width:100%;height:100%;position:absolute;inset:0;}
 .routes>svg:first-child {overflow:visible;}
 .routes>svg:first-child path {vector-effect:non-scaling-stroke;}
+.junction {stroke:#969b9e;stroke-width:7;stroke-linecap:round;}
 .routes .hub {position:absolute;width:19%;top:50%;left:40%;transform:translate(-50%,-50%);}
 .pulse {stroke:var(--blue);stroke-width:6;stroke-linecap:round;stroke-dasharray:.1 101;stroke-dashoffset:-23;}
 .services {display:grid;grid-template-rows:repeat(4,1fr);align-self:stretch;}
@@ -42,6 +61,9 @@
 .short {display:none;}
 .services p {max-width:42ch;margin-top:6px;font-size:clamp(16px,1.15vw,20px);}
 @media(prefers-reduced-motion:no-preference) {
+  .compare label {transition:background-color .18s,color .18s;}
+  .grapnel,.separate {transition:opacity .24s ease-out;}
+  .section:has([value="separate"]:checked) .pulse {animation-play-state:paused;}
   .pulse {animation:travel 8s linear infinite;}
   .track {animation:transfer 7.2s linear infinite;}
 }
@@ -82,6 +104,8 @@
 }
 @media(max-width:700px) {
   .section {padding-block:50px;}
+  .compare {font-size:13px;max-width:100%;}
+  .compare label {padding-inline:10px;}
   .section h2 {font-size:clamp(32px,8.2vw,46px);}
   .flow {margin-top:28px;--art-width:24%;--gap:clamp(44px,14vw,74px);}
   .vertical {width:44px;}
@@ -94,9 +118,11 @@
   .services>div {padding:11px 0 11px 13px;}
   .services h3 {font-size:clamp(15px,3.8vw,20px);}
   .services .full {display:none;}
-  .services .short {display:block;font-size:13px;line-height:1.35;margin-top:3px;}
+  .services .short {display:block;font-size:13px;line-height:1.35;}
+  .services p {margin-top:3px;}
   .system {grid-template-columns:32% 25% 43%;}
   .routes .hub {width:45%;}
   .services>div::before {width:6px;height:6px;}
-  .pulse {stroke-width:4;}
+  .pulse,.junction {stroke-width:4;}
+  .routes .separate path:not(.junction) {stroke-width:.75;}
 }

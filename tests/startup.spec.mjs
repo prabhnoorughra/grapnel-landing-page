@@ -63,13 +63,29 @@ test("the customer journey and service routes respect reduced motion", async ({p
   await expect(page.locator("#developers code")).toContainText("grapnel.trades.quote");
 });
 
-test("all four services have visible descriptions on mobile and desktop", async ({ page }) => {
+test("the comparison updates all four services without shifting the layout", async ({ page }) => {
   await page.goto("/#benefits");
   const section = page.locator("#benefits");
   await expect(section.locator("h3")).toHaveText(["Funding","Trading","Portfolio","Operations"]);
+  const grapnel = section.getByRole("radio", { name: "With Grapnel" });
+  const separate = section.getByRole("radio", { name: "Separate providers" });
+  const copy = section.locator("p:visible");
+  const headings = () => section.locator("h3").evaluateAll(items =>
+    items.map(item => item.getBoundingClientRect().top - item.closest("section").getBoundingClientRect().top));
   for (const width of [320,390,768,1440]) {
     await page.setViewportSize({width,height:844});
-    await expect(section.locator("h3 ~ p:visible")).toHaveCount(4);
+    await expect(grapnel).toBeChecked();
+    await expect(copy).toHaveCount(4);
+    const initial = await copy.allInnerTexts();
+    const positions = await headings();
+    await separate.check();
+    await expect(copy).toHaveCount(4);
+    const alternative = await copy.allInnerTexts();
+    expect(alternative.every((text,i) => text !== initial[i])).toBe(true);
+    expect(await headings()).toEqual(positions);
+    await separate.press("ArrowLeft");
+    await expect(grapnel).toBeChecked();
+    expect(await copy.allInnerTexts()).toEqual(initial);
     expect(await section.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
   }
 });
