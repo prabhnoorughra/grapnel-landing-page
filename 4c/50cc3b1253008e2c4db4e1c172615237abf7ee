@@ -1,0 +1,23 @@
+README.md
+  s_784c9a9607294d::t_6b21357b53a7c5 23
+app/_startup/links.js
+  s_784c9a9607294d::t_6b21357b53a7c5 1
+app/docs/page.jsx
+  s_784c9a9607294d::t_6b21357b53a7c5 2,31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "4c50cc3b1253008e2c4db4e1c172615237abf7ee",
+  "prompts": {},
+  "sessions": {
+    "s_784c9a9607294d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27a8e-e058-72f0-a7f5-adaea0eba63f",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Om Patel <ompatel@rivianvw.tech>"
+    }
+  }
+}
