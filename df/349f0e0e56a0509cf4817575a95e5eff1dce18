@@ -1,0 +1,28 @@
+app/_startup/links.js
+  s_784c9a9607294d::t_a40966b6890d6d 6
+README.md
+  s_784c9a9607294d::t_a40966b6890d6d 18,20
+tests/startup.spec.mjs
+  s_784c9a9607294d::t_a40966b6890d6d 26,28-31
+app/layout.jsx
+  s_784c9a9607294d::t_a40966b6890d6d 19,21
+app/site.css
+  s_784c9a9607294d::t_a40966b6890d6d 3-4,22,58-59
+  s_784c9a9607294d::t_034db3cc4e39ba 21,37-38,62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "df349f0e0e56a0509cf4817575a95e5eff1dce18",
+  "prompts": {},
+  "sessions": {
+    "s_784c9a9607294d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27a8e-e058-72f0-a7f5-adaea0eba63f",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Om Patel <ompatel@rivianvw.tech>"
+    }
+  }
+}
