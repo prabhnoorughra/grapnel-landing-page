@@ -16,14 +16,18 @@ class Sheet {
     this.canvas = canvas;
     this.inkRGB = "22,23,25";
     this.bgHex = "#f8f7f3";
-    this.initSculpture();
+    this.ctx = canvas.getContext("2d");
+    if (this.ctx) this.initSculpture();
   }
 
   destroy() {
+    if (!this.ctx) return;
     window.removeEventListener("scroll", this.onScroll);
-    window.removeEventListener('pointermove', this.onPointer);
-    window.removeEventListener('pointerout', this.onOut);
-    window.removeEventListener('pointercancel', this.onOut);
+    this.motion.removeEventListener("change", this.onMotion);
+    this.hero.removeEventListener("pointermove", this.onPointer);
+    this.hero.removeEventListener("pointerleave", this.onOut);
+    this.hero.removeEventListener("pointerdown", this.onPress);
+    window.removeEventListener("blur", this.onOut);
     if (this.raf) cancelAnimationFrame(this.raf);
     this.raf = 0; this.ctx = null;
     this.ro && this.ro.disconnect();
@@ -33,54 +37,84 @@ class Sheet {
   // Hero: a folded network sheet — triangulated lattice creased like the Grapnel mark, with signals routed between hub nodes.
   initSculpture() {
     const cv = this.canvas, hero = cv.parentElement;
-    if (!cv || !hero || !cv.getContext) return;
-    this.ctx = cv.getContext('2d');
-    this.reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    this.mouse = { x: -9999, y: -9999, in: false };
-    this.pStr = 0; this.t = 20; this.perfDrop = 0; this.frames = 0; this.acc = 0;
-    this.seed = 41; this.nextSig = 20.4; this.onScroll = () => {
+    this.hero = hero;
+    this.motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    this.reduced = this.motion.matches;
+    this.mouse = { x: 0, y: 0, in: false };
+    this.t = 20;
+    this.perfDrop = 0;
+    this.frames = 0;
+    this.acc = 0;
+    this.onMotion = () => {
+      this.reduced = this.motion.matches;
+      cancelAnimationFrame(this.raf);
+      this.raf = 0;
+      this.mouse.in = false;
+      this.build();
+      this.draw(this.t, 0);
+      if (this.visible && !this.reduced) this.start();
+    };
+    this.motion.addEventListener("change", this.onMotion);
+    this.onScroll = () => {
+      if (!this.visible || this.reduced) return;
       this.scrollP = Math.max(0, Math.min(1, -hero.getBoundingClientRect().top / (hero.clientHeight * .85)));
+      this.mouse.in = false;
     };
-    window.addEventListener("scroll", this.onScroll, { passive: true });
-    this.onScroll();
+    this.onOut = () => { this.mouse.in = false; };
     this.onPointer = e => {
-      const r = hero.getBoundingClientRect();
-      this.mouse.x = e.clientX - r.left; this.mouse.y = e.clientY - r.top;
-      this.mouse.in = this.mouse.y >= 0 && this.mouse.y <= r.height;
+      if (this.reduced || e.pointerType === "touch") return;
+      const { left, top } = cv.getBoundingClientRect();
+      this.mouse.x = e.clientX - left;
+      this.mouse.y = e.clientY - top;
+      this.mouse.in = this.mouse.y < this.h * .76 && !e.target.closest("a,button");
     };
-    this.onOut = e => { if (!e.relatedTarget || e.type === 'pointercancel') this.mouse.in = false; };
-    window.addEventListener('pointermove', this.onPointer, { passive: true });
-    window.addEventListener('pointerout', this.onOut, { passive: true });
-    window.addEventListener('pointercancel', this.onOut, { passive: true });
+    this.onPress = e => {
+      if (this.reduced || e.target.closest("a,button") || e.button !== 0) return;
+      const { left, top } = cv.getBoundingClientRect();
+      const x = e.clientX - left, y = e.clientY - top;
+      if (y < 70 || y > this.h * .68) return;
+      this.impulse(x, y, -3.6);
+      const distance = i => (this.sx[i]-x)**2 + (this.sy[i]-y)**2;
+      if (!this.hubs.length) return;
+      const nearest = this.hubs.reduce((a,b) => distance(a)<distance(b) ? a : b);
+      this.launch(nearest, this.t);
+    };
+    hero.addEventListener("pointermove", this.onPointer, { passive:true });
+    hero.addEventListener("pointerleave", this.onOut);
+    hero.addEventListener("pointerdown", this.onPress, { passive:true });
+    window.addEventListener("blur", this.onOut);
+    window.addEventListener("scroll", this.onScroll, { passive:true });
     this.ro = new ResizeObserver(() => this.resize());
-    this.ro.observe(hero);
+    this.ro.observe(cv);
     this.resize();
-    this.visible = true;
-    this.io = new IntersectionObserver(es => { this.visible = es[0].isIntersecting; if (this.visible) this.start(); }, { threshold: 0 });
+    this.io = new IntersectionObserver(([entry]) => {
+      this.visible = entry.isIntersecting;
+      if (this.visible) {
+        this.onScroll();
+        this.start();
+      }
+    });
     this.io.observe(hero);
-    this.start();
   }
 
   rnd() { this.seed = (this.seed * 16807) % 2147483647; return (this.seed - 1) / 2147483646; }
 
   resize() {
-    const cv = this.canvas, hero = cv.parentElement; if (!cv || !hero || !this.ctx) return;
-    const w = hero.clientWidth, h = hero.clientHeight;
-    if (w === this.w && h === this.h) return;
+    if (!this.ctx) return;
+    const cv = this.canvas;
+    const w = cv.clientWidth, h = cv.clientHeight;
+    if (!w || !h || (w === this.w && h === this.h)) return;
     const dpr = Math.min(window.devicePixelRatio || 1, w * h > 1.6e6 ? 1.5 : 2);
     this.w = w; this.h = h;
     cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     this.build();
-    if (this.reduced || !this.raf) this.draw(this.t, 0);
+    this.draw(this.t, 0);
   }
 
   build() {
     const w = this.w, h = this.h;
-    const levels = [0.2, 0.25, 0.32, 0.42];
-    let idx = w < 760 ? 2 : 1;
-    idx = Math.min(3, idx + this.perfDrop);
-    const dx = levels[idx], dz = dx * 0.866;
+    const dx = (w < 760 ? .215 : .235) * (1 + .18 * this.perfDrop), dz = dx * 0.866;
     const p = 0.74; this.cp = Math.cos(p); this.sp = Math.sin(p); this.camY = 1.6; this.back = 0.4;
     this.F = h * 0.95;
     const Z1 = 6.6;
@@ -112,19 +146,77 @@ class Sheet {
     this.E = Uint32Array.from(E); this.T = Uint32Array.from(T); this.adj = adj;
     this.Y = new Float32Array(n); this.ly = new Float32Array(n); this.lv = new Float32Array(n);
     this.sx = new Float32Array(n); this.sy = new Float32Array(n); this.dd = new Float32Array(n);
-    // hubs
-    this.seed = 41;
-    const hubs = [], minD = dx * 5;
-    for (let tries = 0; tries < 4000 && hubs.length < 30; tries++) {
-      const i = Math.floor(this.rnd() * n);
-      if (Z[i] < 0.9 || Z[i] > 5.2 || Math.abs(X[i]) > halfW(Z[i]) * 0.92) continue;
-      if (hubs.some(j => Math.hypot(X[i] - X[j], Z[i] - Z[j]) < minD * (0.6 + Z[i] * 0.15))) continue;
-      hubs.push(i);
+    this.force = new Float32Array(n);
+    this.hubs = [];
+    this.signals = [];
+    this.seed = 97;
+    this.nextSig = this.t + .75;
+    this.settling = 0;
+  }
+
+  // Distribute hubs in screen space so a portrait crop still has connected routes.
+  placeHubs() {
+    const { w, h, sx, sy, hubs } = this;
+    const columns = w < 760 ? 3 : 6;
+    for (let row = 0; row < 3; row++) {
+      for (let col = 0; col < columns; col++) {
+        const x = w * (col + .28 + .44 * this.rnd()) / columns;
+        const y = h * (.19 + row * .16 + .09 * this.rnd());
+        let best = -1, min = Infinity;
+        for (let i = 0; i < sx.length; i++) {
+          if (sx[i] < 15 || sx[i] > w-15 || hubs.includes(i)) continue;
+          const dist = (sx[i]-x)**2 + (sy[i]-y)**2;
+          if (dist < min) { min = dist; best = i; }
+        }
+        if (best >= 0) hubs.push(best);
+      }
     }
-    this.hubs = hubs; this.signals = []; this.seed = 97;
-    if (this.reduced && hubs.length > 3) {
-      const A = hubs[0], B = this.nearHub(A, 2);
-      this.signals.push({ path: this.route(A, B), start: 0, speed: 1, frozen: 0.7 });
+    if (hubs.length > 1) this.launch(hubs[Math.floor(hubs.length / 2)], this.t - .45);
+  }
+
+  launch(from, time) {
+    if (this.hubs.length < 2 || this.signals.length >= 7) return;
+    const to = this.nearHub(from, 2 + Math.floor(this.rnd() * 3));
+    const path = this.route(from, to);
+    const speed = Math.max(3, (path.length-1) / (1.35 + this.rnd() * .7));
+    this.signals.push({ path, start:time, speed });
+  }
+
+  impulse(x, y, strength) {
+    const radius = Math.min(this.w,this.h) * .17;
+    for (let i = 0; i < this.lv.length; i++) {
+      const r2 = ((this.sx[i]-x)**2 + (this.sy[i]-y)**2) / (radius*radius);
+      if (r2 < 1) this.lv[i] += strength * (1-r2)**2;
+    }
+    this.settling = 2;
+  }
+
+  // Springs restore the folded surface. Neighbor tension carries a disturbance
+  // across it. Bound the integration step on slow and high-refresh displays.
+  advance(dt) {
+    const { mouse, sx, sy, ly, lv, force, adj } = this;
+    if (mouse.in) this.settling = 2;
+    if (!dt || !this.settling) return;
+    this.settling = Math.max(0, this.settling - dt);
+    if (!this.settling) {
+      ly.fill(0);
+      lv.fill(0);
+      return;
+    }
+    const radius = Math.min(this.w,this.h) * .285;
+    for (let i = 0; i < force.length; i++) {
+      const falloff = mouse.in ? Math.max(0, 1 - ((sx[i]-mouse.x)**2 + (sy[i]-mouse.y)**2)/(radius*radius)) : 0;
+      force[i] = 35 * falloff * falloff;
+    }
+    const steps = Math.ceil(dt*100), step = dt/steps;
+    for (let pass = 0; pass < steps; pass++) {
+      for (let i = 0; i < ly.length; i++) {
+        const neighbors = adj[i];
+        let tension = 0;
+        for (const j of neighbors) tension += ly[j] - ly[i];
+        lv[i] += step * (force[i] + 340 * tension/neighbors.length - 84*ly[i] - 12*lv[i]);
+      }
+      for (let i = 0; i < ly.length; i++) ly[i] += step * lv[i];
     }
   }
 
@@ -146,7 +238,7 @@ class Sheet {
 
   start() {
     if (!this.ctx) return;
-    if (this.reduced) { this.draw(this.t, 0); return; }
+    if (this.reduced) return;
     if (this.raf) return;
     this.last = performance.now();
     const loop = now => {
@@ -165,33 +257,25 @@ class Sheet {
 
   draw(t, dt) {
     const ctx = this.ctx; if (!ctx || !this.R) return;
-    const { w, h, F, X, Z, Y, ly, lv, sx, sy, dd, E, T, cp, sp, camY, back } = this;
+    const { w, h, F, X, Z, Y, ly, sx, sy, dd, E, T, cp, sp, camY, back } = this;
     const n = X.length;
     ctx.clearRect(0, 0, w, h);
     const cx = w * 0.5, cy = h * 0.48;
     const order = this.scrollP || 0, amp = 1 - order * 0.6;
-    const m = this.mouse;
-    this.pStr += ((m.in && dt > 0 ? 1 : 0) - this.pStr) * Math.min(1, dt * 3);
-    const rad = Math.min(w, h) * 0.26;
-    const tri = u => Math.abs(u - Math.floor(u) - 0.5) * 2 - 0.5;
+    this.advance(dt);
     for (let i = 0; i < n; i++) {
       const x = X[i], z = Z[i];
-      const y = amp * (0.66 * tri(x * 0.16 + z * 0.085 + t * 0.017) + 0.42 * tri(-x * 0.1 + z * 0.19 - t * 0.012) + 0.16 * tri(x * 0.36 - z * 0.05 + t * 0.028));
-      if (dt > 0) {
-        let target = 0;
-        if (this.pStr > 0.01) {
-          const yp = y + ly[i] - camY, zp = z + back, d0 = -yp * sp + zp * cp, s0 = F / d0;
-          const qx = cx + x * s0, qy = cy - (yp * cp + zp * sp) * s0;
-          const k = Math.max(0, 1 - Math.hypot(qx - m.x, qy - m.y) / rad);
-          target = 0.42 * k * this.pStr;
-        }
-        lv[i] = (lv[i] + (target - ly[i]) * 0.06) * 0.85; ly[i] += lv[i];
-      }
+      const y = amp * (
+        .29 * Math.sin(1.12*x + .68*z + .145*t) +
+        .19 * Math.sin(-.76*x + 1.56*z - .19*t) +
+        .075 * Math.sin(2.26*x - .55*z + .22*t)
+      );
       const yy = y + ly[i]; Y[i] = yy;
       const yp = yy - camY, zp = z + back;
       const d = -yp * sp + zp * cp, s = F / d;
       sx[i] = cx + x * s; sy[i] = cy - (yp * cp + zp * sp) * s; dd[i] = d;
     }
+    if (!this.hubs.length) this.placeHubs();
     const near = 1.3, span = 4.9;
     const cl = d => Math.max(0, Math.min(1, 1 - (d - near) / span));
     const off = (a, b, c) => (sx[a] < -40 && sx[b] < -40 && (c < 0 || sx[c] < -40)) || (sx[a] > w + 40 && sx[b] > w + 40 && (c < 0 || sx[c] > w + 40)) || (sy[a] < -40 && sy[b] < -40 && (c < 0 || sy[c] < -40)) || (sy[a] > h + 40 && sy[b] > h + 40 && (c < 0 || sy[c] > h + 40));
@@ -249,21 +333,16 @@ class Sheet {
 
     // signals routed hub to hub
     const TAU = Math.PI * 2, active = new Set();
-    if (!this.reduced && dt > 0 && this.hubs.length > 3) {
-      if (t > this.nextSig && this.signals.length < 16) {
-        const A = this.hubs[Math.floor(this.rnd() * this.hubs.length)];
-        const B = this.nearHub(A, 1 + Math.floor(this.rnd() * 4));
-        const path = this.route(A, B);
-        if (path.length > 2) this.signals.push({ path, start: t, speed: 6 + this.rnd() * 3 });
-        this.nextSig = t + 0.3 + this.rnd() * 0.4;
-      }
+    if (!this.reduced && t > this.nextSig && this.hubs.length > 1) {
+      this.launch(this.hubs[Math.floor(this.rnd() * this.hubs.length)], t);
+      this.nextSig = t + (w < 760 ? 1.55 : .95) + this.rnd()*.4;
     }
-    this.signals = this.signals.filter(s => s.frozen || (t - s.start) * s.speed < s.path.length - 1 + s.speed * 2.5);
+    this.signals = this.signals.filter(s => (t - s.start) < (s.path.length - 1)/s.speed + 1.25);
     for (const s of this.signals) {
       const path = s.path, L = path.length - 1;
-      const prog = s.frozen ? L * s.frozen : Math.min(L, (t - s.start) * s.speed);
-      const after = s.frozen ? 0 : Math.max(0, (t - s.start) - L / s.speed);
-      const fade = Math.max(0, 1 - after / 2.5);
+      const prog = Math.min(L, (t - s.start) * s.speed);
+      const after = Math.max(0, t - s.start - L / s.speed);
+      const fade = Math.max(0, 1 - after / 1.25);
       const k0 = Math.floor(prog), fr = prog - k0;
       const hx = k0 < L ? sx[path[k0]] + (sx[path[k0 + 1]] - sx[path[k0]]) * fr : sx[path[L]];
       const hy = k0 < L ? sy[path[k0]] + (sy[path[k0 + 1]] - sy[path[k0]]) * fr : sy[path[L]];
@@ -272,16 +351,31 @@ class Sheet {
       ctx.lineTo(hx, hy);
       ctx.strokeStyle = 'rgba(25,78,224,' + (0.35 * fade).toFixed(3) + ')'; ctx.lineWidth = 1.1; ctx.stroke();
       if (after === 0) {
-        ctx.beginPath(); ctx.moveTo(hx, hy);
-        for (let k = k0, c = 0; k >= 0 && c < 3; k--, c++) ctx.lineTo(sx[path[k]], sy[path[k]]);
-        ctx.strokeStyle = 'rgba(25,78,224,0.95)'; ctx.lineWidth = 1.8; ctx.stroke();
+        // Taper the tail continuously, even as it crosses a vertex.
+        let px = hx, py = hy, remaining = 110;
+        for (let k = k0; k >= 0 && remaining > 0; k--) {
+          const x = sx[path[k]], y = sy[path[k]];
+          const length = Math.hypot(x-px, y-py);
+          if (length < .1) continue;
+          const next = Math.max(0, remaining - length);
+          const tail = ctx.createLinearGradient(px,py,x,y);
+          tail.addColorStop(0, `rgba(25,78,224,${remaining/110})`);
+          tail.addColorStop(Math.min(1,remaining/length), `rgba(25,78,224,${next/110})`);
+          ctx.beginPath(); ctx.moveTo(px,py); ctx.lineTo(x,y);
+          ctx.strokeStyle = tail; ctx.lineWidth = 1.7; ctx.stroke();
+          remaining = next; px = x; py = y;
+        }
         ctx.beginPath(); ctx.arc(hx, hy, 7, 0, TAU); ctx.fillStyle = 'rgba(25,78,224,0.16)'; ctx.fill();
         ctx.beginPath(); ctx.arc(hx, hy, 2.6, 0, TAU); ctx.fillStyle = '#194ee0'; ctx.fill();
         active.add(path[0]);
       } else {
-        const B = path[L], rr = 5 + Math.min(after, 1.1) * 34;
+        const B = path[L], rr = 5 + 22 * (1-fade*fade);
+        if (!s.arrived) {
+          this.impulse(sx[B], sy[B], .68);
+          s.arrived = true;
+        }
         ctx.beginPath(); ctx.arc(sx[B], sy[B], rr, 0, TAU);
-        ctx.strokeStyle = 'rgba(25,78,224,' + (0.6 * fade).toFixed(3) + ')'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.strokeStyle = 'rgba(25,78,224,' + (0.45 * fade*fade).toFixed(3) + ')'; ctx.lineWidth = 1; ctx.stroke();
         if (fade > 0.3) active.add(B);
       }
     }
@@ -296,16 +390,5 @@ class Sheet {
       ctx.fillStyle = active.has(i) ? '#194ee0' : this.bgHex; ctx.fill();
       ctx.strokeStyle = active.has(i) ? '#194ee0' : 'rgba(' + this.inkRGB + ',' + (0.4 + 0.5 * v).toFixed(3) + ')'; ctx.stroke();
     }
-
-    // calm band for the hero copy + soft horizon
-    const y0 = w < 760 ? 0.4 : 0.58, y1 = w < 760 ? 0.62 : 0.86;
-    ctx.globalCompositeOperation = 'destination-out';
-    let g = ctx.createLinearGradient(0, h * y0, 0, h * y1);
-    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.95)');
-    ctx.fillStyle = g; ctx.fillRect(0, h * y0, w, h * (1 - y0));
-    g = ctx.createLinearGradient(0, 0, 0, h * 0.2);
-    g.addColorStop(0, 'rgba(0,0,0,0.9)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h * 0.2);
-    ctx.globalCompositeOperation = 'source-over';
   }
 }

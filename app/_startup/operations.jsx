@@ -34,13 +34,13 @@ export default function Operations() {
       <div className={s.consoleHead}>
         <img src="/grapnel.png" width="105" height="27" alt="Grapnel"/>
       </div>
-      <div className={s.tabs} role="group" aria-label="Explore the API layers" onPointerLeave={()=>preview(null)}>
+      <div className={s.tabs} style={{"--tab":active}} role="group" aria-label="Explore the API layers" onPointerLeave={()=>preview(null)}>
         {records.map(([name],i)=><button key={name} aria-pressed={choice===i} data-current={active===i}
           onPointerEnter={e=>{if(e.pointerType==="mouse")preview(i)}} onFocus={()=>preview(null)}
           onClick={()=>{preview(null);select(i)}}>{name}</button>)}
       </div>
       <div className={s.record} id="layer-description" role="status" aria-atomic="true">
-        <p>{description}</p>
+        <p key={description}>{description}</p>
         <dl>{rows.map(([name,value])=><div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
         <div className={s.source}><span>Server <code>{endpoint}</code></span></div>
       </div>

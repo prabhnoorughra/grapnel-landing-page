@@ -18,7 +18,10 @@
 .bar>div {display:flex;gap:clamp(24px,2.55vw,55px);}
 .bar>button {display:none;}
 .bar>a:last-child {gap:6px;}
-.hero canvas {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+.hero canvas {
+  position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
+  mask-image:linear-gradient(transparent, #0002 9%, #000 25%, #000 50%, #0005 65%, transparent 84%);
+}
 .pitch {position:relative;display:flex;align-items:end;justify-content:space-between;gap:32px;margin:auto var(--edge) 7svh;padding-top:190px;}
 .pitch h1 {font-size:clamp(48px,4.7vw,78px);max-width:16ch;letter-spacing:-.04em;line-height:1.02;font-weight:500;}
 .pitch p {max-width:490px;margin-top:20px;}
@@ -40,7 +43,7 @@
 .choices button[aria-pressed=true] svg {opacity:1;}
 .detail {text-align:center;min-width:0;}
 .art {display:block;width:95%;margin:0 auto clamp(22px,2.25vw,48px);max-width:620px;}
-.art>g {opacity:0;transform:translateY(5px);transform-origin:center;}
+.art>g {opacity:0;transform:translateY(8px) scale(.98);transform-origin:center;}
 .art>g[data-visible=true] {opacity:1;transform:none;}
 .marketCopy {max-width:30em;min-height:10em;margin:auto;}
 .marketCopy p {margin-top:12px;font-size:clamp(16px,1.17vw,20px);text-wrap:balance;}
@@ -52,10 +55,17 @@
 .console {scroll-margin-top:10vh;border:1px solid #101d3126;border-radius:9px;background:#fff;box-shadow:0 26px 55px -38px #162c5054,0 3px 8px -4px #122c5014;min-width:0;}
 .consoleHead,.source,.record dl>div {display:flex;justify-content:space-between;align-items:center;gap:12px;}
 .consoleHead {padding:26px 7% 20px;}
-.tabs {display:flex;gap:clamp(18px,2.2vw,48px);border-bottom:var(--rule);}
-.console .tabs {padding-inline:7%;}
-.tabs button {font-size:15px;font-weight:455;letter-spacing:-.012em;color:var(--slate);border-bottom:2px solid transparent;}
-.tabs [data-current=true] {color:var(--blue);border-color:currentColor;}
+.tabs {
+  --gap:clamp(12px,1.6vw,32px);
+  --tab-width:min(26%,84px);
+  display:flex;gap:var(--gap);position:relative;margin-inline:7%;border-bottom:var(--rule);
+}
+.tabs::after {
+  content:"";position:absolute;bottom:-1px;left:calc(var(--tab)*(var(--tab-width) + var(--gap)));
+  width:var(--tab-width);height:2px;background:var(--blue);
+}
+.tabs button {font-size:15px;font-weight:455;letter-spacing:-.012em;color:var(--slate);width:var(--tab-width);}
+.tabs [data-current=true] {color:var(--blue);}
 .record {padding:26px 7% 30px;}
 .record p {min-height:3em;color:var(--ink);font-size:clamp(17px,1.36vw,23px);line-height:1.4;font-weight:450;letter-spacing:-.025em;}
 .record dl {display:block;margin:8px 0 28px;}
@@ -81,18 +91,60 @@
 .faq {grid-template-columns:34% 58%;align-items:start;}
 .faq summary {font-size:clamp(18px,1.4vw,24px);letter-spacing:-.022em;font-weight:465;}
 .faq details {border-color:#23272f32;}
+.faq details[open] summary {color:var(--blue);}
+.site ::selection {color:var(--ink);background:#d7e3ff;}
 .faq details p {font-size:17px;max-width:64ch;}
 .end {border-top:var(--rule);padding:36px var(--edge);height:auto;flex-wrap:wrap;font-weight:400;}
 .end nav {position:static;display:flex;flex-wrap:wrap;gap:0 26px;margin:0;background:none;box-shadow:none;}
 .end nav a {border:0;padding:0;font-size:14px;}
 .end span {font-size:13px;color:var(--slate);}
+@keyframes arrive {
+  from {opacity:0;transform:translateY(10px);}
+}
+@keyframes unfold {
+  from {opacity:0;transform:translateY(-5px);}
+}
+@keyframes meshIn {
+  from {opacity:0;}
+}
 @media(hover:hover) and (pointer:fine){
   .site :is(.bar a,.choices button,.story a,.faq summary,.end a):hover {color:var(--blue);}
+  .choices button:hover svg {opacity:1;}
+  .bar>div a,.end nav a {position:relative;}
+  .bar>div a::after,.end nav a::after {
+    content:"";position:absolute;inset:auto 0 7px;height:1px;background:currentColor;
+    transform:scaleX(0);transform-origin:right;
+  }
+  .bar>div a:hover::after,.end nav a:hover::after {transform:scaleX(1);transform-origin:left;}
+  @media(prefers-reduced-motion:no-preference){
+    .story a:hover svg,.bar>a:hover svg {translate:4px;}
+    .actions a:hover {translate:0 -2px;}
+    .choices button:not(:hover,[aria-pressed=true]) svg {translate:-8px;}
+  }
 }
 @media(prefers-reduced-motion:no-preference){
-  .site :is(a,button,summary) {transition:transform 140ms var(--ease-out),color 160ms ease,background-color 160ms ease;}
+  .hero canvas {animation:meshIn .85s ease-out both;}
+  .pitch h1,.pitch p,.actions {animation:arrive .6s var(--ease-out) backwards;}
+  .pitch p {animation-delay:65ms;}
+  .actions {animation-delay:120ms;}
+  .bar>div[data-open=true] {animation:unfold .24s var(--ease-out);}
+  .site :is(a,button,summary) {transition:transform .14s var(--ease-out),color .18s,background-color .18s,border-color .18s,translate .3s var(--ease-out);}
+  .bar>div a::after,.end nav a::after {transition:transform .32s var(--ease-out);}
+  .choices button svg {transition:opacity .2s,translate .32s var(--ease-out);}
+  .tabs::after {transition:left .32s var(--ease-out);}
+  .record p {animation:arrive .26s var(--ease-out);}
+  .faq details[open] p {animation:unfold .28s var(--ease-out);}
+  @supports (interpolate-size:allow-keywords) and selector(details::details-content) {
+    .faq details {interpolate-size:allow-keywords;}
+    .faq details::details-content {
+      overflow:clip;block-size:0;
+      transition:block-size .32s var(--ease-out),content-visibility .32s allow-discrete;
+    }
+    .faq details[open]::details-content {block-size:auto;}
+  }
   .site :is(a,button,summary):active {transform:scale(.97);}
-  .art>g {transition:opacity 170ms ease, transform 230ms var(--ease-out);}
+  .art>g {transition:opacity .16s ease, transform .38s var(--ease-out);}
+  .art>g[data-visible=true] {transition-delay:65ms;}
   .marketCopy,.record dd {transition:opacity 170ms ease-out,transform 200ms var(--ease-out);}
   @starting-style {
     .marketCopy,.record dd {opacity:.2;transform:translateY(4px);}
@@ -147,14 +199,17 @@
   .record {padding:21px 18px;}
   .record p {min-height:3em;font-size:16px;}
   .record dl>div {font-size:14px;}
-  .console .tabs {padding:0 18px;}
+  .console .tabs {margin-inline:18px;--tab-width:29%;}
   .tabs button {font-size:14px;}
   .source,.source code {font-size:11px;}
   .source {flex-wrap:wrap;gap:10px;}
 }
 @media(max-width:960px){
   .pitch {flex-direction:column;align-items:start;gap:24px;}
-  .hero canvas {height:92%;}
+  .hero canvas {
+    height:92%;
+    mask-image:linear-gradient(transparent, #0002 10%, #000 24%, #000 43%, transparent 70%);
+  }
 }
 @media(max-width:600px){
   .pitch {margin-bottom:5svh;padding-top:clamp(170px,29svh,310px);}

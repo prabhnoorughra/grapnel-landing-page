@@ -96,3 +96,27 @@ test("the six funding stages stay aligned with the route at every width", async 
     expect(Math.max(...offsets)).toBeLessThan(2);
   }
 });
+
+test("hero pauses and resumes when the motion preference changes", async ({page}) => {
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await page.goto("/");
+  const canvas = page.locator("#headline canvas");
+  const frame = () => canvas.evaluate(el => {
+    const copy = document.createElement("canvas");
+    copy.width = 100;
+    copy.height = 60;
+    copy.getContext("2d").drawImage(el, 0, 0, 100, 60);
+    return copy.toDataURL();
+  });
+  await page.mouse.move(420,230);
+  const initial = await frame();
+  await expect.poll(frame).not.toBe(initial);
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  const still = await frame();
+  await page.mouse.click(520,230);
+  await page.mouse.move(540,310,{steps:8});
+  expect(await frame()).toBe(still);
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await expect.poll(frame).not.toBe(still);
+});
