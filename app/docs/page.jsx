@@ -1,5 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
-import { contact } from "../_startup/links";
+import { contact, docs } from "../_startup/links";
 import Console from "./console";
 import s from "./docs.module.css";
 
@@ -28,6 +28,7 @@ export default function Developers() {
         <h1>Developer console</h1>
         <p>Choose an endpoint and copy the command to your server. Set <code>GRAPNEL_API_URL</code> to your API base URL without a trailing slash.</p>
         <Console/>
+        <a href={docs}>Read the full API docs <ArrowUpRight size={16}/></a>
         <h2 id="authentication">Authentication</h2>
         <p>Store your key in <code>GRAPNEL_API_KEY</code> on the server. Use <code>GET /v1/me</code> to check the account and permissions attached to the key. Never put a secret key in client code.</p>
         <h2 id="accounts">Customer accounts</h2>

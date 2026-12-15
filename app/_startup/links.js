@@ -1,4 +1,4 @@
-export const docs = process.env.NEXT_PUBLIC_DOCS_URL || "/docs";
+export const docs = process.env.NEXT_PUBLIC_DOCS_URL || "https://docs.grapnel.trade";
 export const consoleUrl = process.env.NEXT_PUBLIC_CONSOLE_URL || "/docs#console";
 export const contact = process.env.NEXT_PUBLIC_CONTACT_URL || "mailto:mathu@grapnel.trade";
 export const links = [

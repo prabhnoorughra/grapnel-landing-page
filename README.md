@@ -20,5 +20,5 @@ The homepage opens the local request builder at `/docs#console`. It generates re
 Set these public variables before building to connect hosted services.
 
 - `NEXT_PUBLIC_CONSOLE_URL` points Developers to the partner dashboard.
-- `NEXT_PUBLIC_DOCS_URL` points both documentation links to the hosted reference. The Mintlify project lives under `docs/` in Grapnel-AI/api. Connect that directory to Mintlify and configure docs.grapnel.trade before setting this URL.
+- `NEXT_PUBLIC_DOCS_URL` overrides the default https://docs.grapnel.trade destination on the homepage and developer console. The Mintlify project lives under `docs/` in Grapnel-AI/api.
 - `NEXT_PUBLIC_CONTACT_URL` overrides the default mailto:mathu@grapnel.trade contact link.
