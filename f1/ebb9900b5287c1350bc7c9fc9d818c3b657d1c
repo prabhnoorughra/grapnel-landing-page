@@ -1,0 +1,14 @@
+app/_startup/diagrams.jsx
+  h_c66ff6b1dcc488 161
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f1ebb9900b5287c1350bc7c9fc9d818c3b657d1c",
+  "prompts": {},
+  "humans": {
+    "h_c66ff6b1dcc488": {
+      "author": "Om Patel <ompatel@rivianvw.tech>"
+    }
+  }
+}
